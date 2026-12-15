@@ -1,0 +1,14 @@
+api_version = "2024-10"
+
+[[extensions]]
+name = "GPSR Product Safety"
+handle = "gpsr-product-safety"
+type = "theme"
+uid = "gpsr-product-safety-00000000-0000-4000-8000-000000000001"
+description = "Shows the EU GPSR (Regulation 2023/988) manufacturer, EU responsible person, product identifiers and safety warnings on product pages — free, unlimited products."
+
+  [[extensions.targeting]]
+  target = "section"
+
+  [extensions.capabilities]
+  block_templates = ["product"]

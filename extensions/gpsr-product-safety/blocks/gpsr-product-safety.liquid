@@ -1,0 +1,121 @@
+{% comment %}
+  GPSR Product Safety — app block for product templates.
+  Renders the EU GPSR (Regulation (EU) 2023/988, Article 19) product
+  safety information: manufacturer, EU responsible person, product
+  identifiers and safety warnings.
+
+  Data source: product metafields in the "gpsr" namespace, written by
+  the app admin (Default details → Apply, or per-product overrides).
+  Block settings below act as a fallback for products that have no
+  metafields yet. Empty fields are hidden; if there is no data at all
+  the block renders nothing on the live store.
+{% endcomment %}
+
+{% liquid
+  assign m_name = product.metafields.gpsr.manufacturer_name.value | default: block.settings.fallback_manufacturer_name
+  assign m_address = product.metafields.gpsr.manufacturer_address.value | default: block.settings.fallback_manufacturer_address
+  assign m_email = product.metafields.gpsr.manufacturer_email.value | default: block.settings.fallback_manufacturer_email
+  assign r_name = product.metafields.gpsr.responsible_name.value | default: block.settings.fallback_responsible_name
+  assign r_address = product.metafields.gpsr.responsible_address.value | default: block.settings.fallback_responsible_address
+  assign r_email = product.metafields.gpsr.responsible_email.value | default: block.settings.fallback_responsible_email
+  assign warnings = product.metafields.gpsr.warnings.value | default: block.settings.fallback_warnings
+  assign identifiers = product.metafields.gpsr.identifiers.value
+  assign sku = product.selected_or_first_available_variant.sku
+
+  assign has_manufacturer = false
+  if m_name != blank or m_address != blank or m_email != blank
+    assign has_manufacturer = true
+  endif
+  assign has_responsible = false
+  if r_name != blank or r_address != blank or r_email != blank
+    assign has_responsible = true
+  endif
+  assign has_identifiers = false
+  if identifiers != blank or block.settings.show_sku and sku != blank
+    assign has_identifiers = true
+  endif
+  assign has_any = false
+  if has_manufacturer or has_responsible or has_identifiers or warnings != blank
+    assign has_any = true
+  endif
+%}
+
+{% if has_any or request.design_mode %}
+  <div
+    class="gpsr"
+    style="--gpsr-bg: {{ block.settings.background_color | default: '#f6f6f7' }}; --gpsr-text: {{ block.settings.text_color | default: '#202223' }}; --gpsr-border: {{ block.settings.border_color | default: '#d2d5d8' }}; --gpsr-radius: {{ block.settings.corner_radius | default: 8 }}px;"
+    {{ block.shopify_attributes }}
+  >
+    {% if has_any %}
+      {% if block.settings.heading != blank %}
+        <h3 class="gpsr__heading">{{ block.settings.heading | escape }}</h3>
+      {% endif %}
+
+      {% if has_manufacturer %}
+        <div class="gpsr__section">
+          <h4 class="gpsr__label">{{ block.settings.manufacturer_label | default: 'Manufacturer' | escape }}</h4>
+          {% if m_name != blank %}<p class="gpsr__line gpsr__name">{{ m_name | escape }}</p>{% endif %}
+          {% if m_address != blank %}<p class="gpsr__line">{{ m_address | escape | newline_to_br }}</p>{% endif %}
+          {% if m_email != blank %}<p class="gpsr__line"><a href="mailto:{{ m_email | escape }}">{{ m_email | escape }}</a></p>{% endif %}
+        </div>
+      {% endif %}
+
+      {% if has_responsible %}
+        <div class="gpsr__section">
+          <h4 class="gpsr__label">{{ block.settings.responsible_label | default: 'EU responsible person' | escape }}</h4>
+          {% if r_name != blank %}<p class="gpsr__line gpsr__name">{{ r_name | escape }}</p>{% endif %}
+          {% if r_address != blank %}<p class="gpsr__line">{{ r_address | escape | newline_to_br }}</p>{% endif %}
+          {% if r_email != blank %}<p class="gpsr__line"><a href="mailto:{{ r_email | escape }}">{{ r_email | escape }}</a></p>{% endif %}
+        </div>
+      {% endif %}
+
+      {% if has_identifiers %}
+        <div class="gpsr__section">
+          <h4 class="gpsr__label">{{ block.settings.identifiers_label | default: 'Product identification' | escape }}</h4>
+          {% if identifiers != blank %}<p class="gpsr__line">{{ identifiers | escape | newline_to_br }}</p>{% endif %}
+          {% if block.settings.show_sku and sku != blank %}<p class="gpsr__line">SKU: {{ sku | escape }}</p>{% endif %}
+        </div>
+      {% endif %}
+
+      {% if warnings != blank %}
+        <div class="gpsr__section gpsr__section--warnings">
+          <h4 class="gpsr__label">{{ block.settings.warnings_label | default: 'Safety warnings' | escape }}</h4>
+          <p class="gpsr__line">{{ warnings | escape | newline_to_br }}</p>
+        </div>
+      {% endif %}
+    {% elsif request.design_mode %}
+      <p class="gpsr__hint">GPSR Product Safety: no safety details found for this product yet. Open the app, fill in Default details and apply them to your products (or fill the fallback fields in this block's settings). On the live store this block stays hidden until details exist.</p>
+    {% endif %}
+  </div>
+{% endif %}
+
+{% schema %}
+{
+  "name": "GPSR Product Safety",
+  "target": "section",
+  "stylesheet": "gpsr-product-safety.css",
+  "settings": [
+    { "type": "header", "content": "Labels" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Product safety information" },
+    { "type": "text", "id": "manufacturer_label", "label": "Manufacturer label", "default": "Manufacturer" },
+    { "type": "text", "id": "responsible_label", "label": "EU responsible person label", "default": "EU responsible person" },
+    { "type": "text", "id": "identifiers_label", "label": "Product identification label", "default": "Product identification" },
+    { "type": "text", "id": "warnings_label", "label": "Safety warnings label", "default": "Safety warnings" },
+    { "type": "checkbox", "id": "show_sku", "label": "Show variant SKU under product identification", "default": false },
+    { "type": "header", "content": "Style" },
+    { "type": "color", "id": "background_color", "label": "Background color", "default": "#f6f6f7" },
+    { "type": "color", "id": "text_color", "label": "Text color", "default": "#202223" },
+    { "type": "color", "id": "border_color", "label": "Border color", "default": "#d2d5d8" },
+    { "type": "range", "id": "corner_radius", "label": "Corner radius", "min": 0, "max": 24, "step": 1, "unit": "px", "default": 8 },
+    { "type": "header", "content": "Fallback details (used only when a product has no GPSR metafields — normally set these in the app instead)" },
+    { "type": "text", "id": "fallback_manufacturer_name", "label": "Fallback manufacturer name" },
+    { "type": "textarea", "id": "fallback_manufacturer_address", "label": "Fallback manufacturer postal address" },
+    { "type": "text", "id": "fallback_manufacturer_email", "label": "Fallback manufacturer email" },
+    { "type": "text", "id": "fallback_responsible_name", "label": "Fallback EU responsible person name" },
+    { "type": "textarea", "id": "fallback_responsible_address", "label": "Fallback EU responsible person postal address" },
+    { "type": "text", "id": "fallback_responsible_email", "label": "Fallback EU responsible person email" },
+    { "type": "textarea", "id": "fallback_warnings", "label": "Fallback safety warnings (one per line)" }
+  ],
+  "presets": [{ "name": "GPSR Product Safety" }]
+}
+{% endschema %}

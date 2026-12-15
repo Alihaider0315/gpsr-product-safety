@@ -1,0 +1,51 @@
+.gpsr {
+  background: var(--gpsr-bg, #f6f6f7);
+  color: var(--gpsr-text, #202223);
+  border: 1px solid var(--gpsr-border, #d2d5d8);
+  border-radius: var(--gpsr-radius, 8px);
+  padding: 16px 20px;
+  margin: 16px 0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.gpsr__heading {
+  margin: 0 0 12px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.gpsr__section {
+  margin: 0 0 12px;
+}
+
+.gpsr__section:last-child {
+  margin-bottom: 0;
+}
+
+.gpsr__label {
+  margin: 0 0 4px;
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  opacity: 0.75;
+}
+
+.gpsr__line {
+  margin: 0;
+}
+
+.gpsr__name {
+  font-weight: 600;
+}
+
+.gpsr a {
+  color: inherit;
+  text-decoration: underline;
+}
+
+.gpsr__hint {
+  margin: 0;
+  opacity: 0.75;
+}
