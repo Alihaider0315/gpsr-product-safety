@@ -47,7 +47,8 @@ caps: unlimited products, free forever.
   (no server call, so it works even if the app server is down), hides
   empty fields, renders nothing when a product has no details, and has
   merchant styling options (labels, colors, corner radius, optional
-  SKU) plus fallback fields for products without metafields.
+  SKU, optional collapsible display — expanded by default, since GPSR
+  information should stay clearly visible before purchase) plus fallback fields for products without metafields.
 - **Home coverage stats** — complete / partial / missing counts.
 
 Scopes are minimal: `read_products` (list/search products and their GPSR
