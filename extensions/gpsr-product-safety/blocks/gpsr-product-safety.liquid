@@ -47,7 +47,10 @@
     {{ block.shopify_attributes }}
   >
     {% if has_any %}
-      {% if block.settings.heading != blank %}
+      {% if block.settings.collapsible %}
+        <details class="gpsr__details">
+          <summary class="gpsr__heading gpsr__summary">{{ block.settings.heading | default: 'Product safety information' | escape }}</summary>
+      {% elsif block.settings.heading != blank %}
         <h3 class="gpsr__heading">{{ block.settings.heading | escape }}</h3>
       {% endif %}
 
@@ -83,6 +86,7 @@
           <p class="gpsr__line">{{ warnings | escape | newline_to_br }}</p>
         </div>
       {% endif %}
+      {% if block.settings.collapsible %}</details>{% endif %}
     {% elsif request.design_mode %}
       <p class="gpsr__hint">GPSR Product Safety: no safety details found for this product yet. Open the app, fill in Default details and apply them to your products (or fill the fallback fields in this block's settings). On the live store this block stays hidden until details exist.</p>
     {% endif %}
@@ -101,6 +105,7 @@
     { "type": "text", "id": "responsible_label", "label": "EU responsible person label", "default": "EU responsible person" },
     { "type": "text", "id": "identifiers_label", "label": "Product identification label", "default": "Product identification" },
     { "type": "text", "id": "warnings_label", "label": "Safety warnings label", "default": "Safety warnings" },
+    { "type": "checkbox", "id": "collapsible", "label": "Collapsible (tap heading to expand)", "default": false, "info": "Off is recommended: GPSR information should be clearly visible before purchase. Only turn this on if you have checked your obligations." },
     { "type": "checkbox", "id": "show_sku", "label": "Show variant SKU under product identification", "default": false },
     { "type": "header", "content": "Style" },
     { "type": "color", "id": "background_color", "label": "Background color", "default": "#f6f6f7" },
