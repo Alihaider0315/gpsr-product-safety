@@ -49,3 +49,12 @@
   margin: 0;
   opacity: 0.75;
 }
+
+.gpsr__summary {
+  cursor: pointer;
+  list-style: none;
+}
+.gpsr__summary::-webkit-details-marker { display: none; }
+.gpsr__summary::after { content: " +"; font-weight: 400; }
+.gpsr__details[open] .gpsr__summary::after { content: " \2212"; }
+.gpsr__details:not([open]) .gpsr__summary { margin-bottom: 0; }
